@@ -78,10 +78,20 @@ const InlineTextFieldInternal = ({
         );
       };
 
+      // Keep presses from reaching the component's own handlers, which could
+      // otherwise preventDefault() and stop the field from receiving focus.
+      // pointerdown must still bubble so the component can be dragged by its
+      // text.
+      const stopPropagation = (e: Event) => e.stopPropagation();
+
       ref.current.addEventListener("input", handleInput);
+      ref.current.addEventListener("mousedown", stopPropagation);
+      ref.current.addEventListener("pointerup", stopPropagation);
 
       return () => {
         ref.current?.removeEventListener("input", handleInput);
+        ref.current?.removeEventListener("mousedown", stopPropagation);
+        ref.current?.removeEventListener("pointerup", stopPropagation);
 
         cleanupPortal?.();
       };

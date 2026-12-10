@@ -72,11 +72,25 @@ const InlineEditorWrapper = memo(
 
     // Register portal once
     useEffect(() => {
-      if (!portalRef.current) return;
-      const cleanup = registerOverlayPortal(portalRef.current, {
+      const el = portalRef.current;
+      if (!el) return;
+      const cleanup = registerOverlayPortal(el, {
         disableDragOnFocus: true,
       });
-      return () => cleanup?.();
+
+      // Keep presses from reaching the component's own handlers, which could
+      // otherwise preventDefault() and stop the editor from receiving focus.
+      // Bubble phase so ProseMirror's handlers inside still run. pointerdown
+      // must still bubble so the component can be dragged by its text.
+      const stopPropagation = (e: Event) => e.stopPropagation();
+      el.addEventListener("mousedown", stopPropagation);
+      el.addEventListener("pointerup", stopPropagation);
+
+      return () => {
+        cleanup?.();
+        el.removeEventListener("mousedown", stopPropagation);
+        el.removeEventListener("pointerup", stopPropagation);
+      };
     }, [portalRef.current]);
 
     const handleChange = useCallback(
