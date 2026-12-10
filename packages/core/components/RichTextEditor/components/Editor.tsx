@@ -23,8 +23,16 @@ export const Editor = memo((props: EditorProps) => {
   const { extensions = [] } = tiptap;
 
   const loadedExtensions = useMemo(
-    () => [PuckRichText.configure(options), ...extensions],
-    [field, extensions]
+    () => [
+      PuckRichText.configure(
+        // Clicking a link in the canvas should place the caret, not open it
+        inline && options?.link !== false
+          ? { ...options, link: { openOnClick: false, ...options?.link } }
+          : options
+      ),
+      ...extensions,
+    ],
+    [field, extensions, inline]
   );
 
   const appStoreApi = useAppStoreApi();
